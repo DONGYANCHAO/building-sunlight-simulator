@@ -115,6 +115,48 @@
                 </div>
             </div>
 
+            <!-- 楼间距测量工具 -->
+            <div class="control-group measurement-tool">
+                <label data-i18n="measurement.title">📏 楼间距测量</label>
+                <button id="toggleMeasurementBtn" class="feature-btn">
+                    <span data-i18n="measurement.enable">启用测量模式</span>
+                </button>
+                <div id="measurementResult" class="measurement-result" style="display:none;"></div>
+                <button id="clearMeasurementBtn" class="clear-btn" style="display:none;">
+                    <span data-i18n="measurement.clearMeasurement">清除测量</span>
+                </button>
+            </div>
+
+            <!-- 四季日照对比 -->
+            <div class="control-group seasons-view">
+                <label data-i18n="seasonsView.title">🗓️ 四季日照对比</label>
+                <button id="toggleSeasonsBtn" class="feature-btn">
+                    <span data-i18n="seasonsView.enable">开启分屏对比</span>
+                </button>
+                <div id="seasonsControls" class="seasons-controls" style="display:none;">
+                    <div class="seasons-time">
+                        <span data-i18n="seasonsView.syncTime">同步时间</span>
+                        <span id="seasonsTimeText">10:00</span>
+                    </div>
+                    <button id="seasonsPlayBtn" class="play-btn">
+                        <span data-i18n="seasonsView.syncPlay">▶ 同步播放</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 天气系统 -->
+            <div class="control-group weather-system">
+                <label data-i18n="weather.title">🌤️ 天气系统</label>
+                <select id="weatherSelect">
+                    <option value="sunny" data-i18n="weather.sunny">☀️ 晴天</option>
+                    <option value="cloudy" data-i18n="weather.cloudy">⛅ 多云</option>
+                    <option value="overcast" data-i18n="weather.overcast">☁️ 阴天</option>
+                    <option value="rainy" data-i18n="weather.rainy">🌧️ 雨天</option>
+                    <option value="snowy" data-i18n="weather.snowy">❄️ 雪天</option>
+                </select>
+                <div id="weatherIndicator" class="weather-indicator weather-sunny">晴天</div>
+            </div>
+
             <div class="legend">
                 <span data-i18n="viewer.tip">💡 提示: 拖动查看阴影变化</span>
             </div>
@@ -145,6 +187,7 @@
     <script src="js/utils.js"></script>
     <script src="js/cities.js"></script>
     <script src="js/i18n.js"></script>
+    <script src="js/features.js"></script>
     <script src="js/viewer.js"></script>
 </body>
 </html>

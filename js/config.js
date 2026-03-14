@@ -4,7 +4,7 @@
  * 
  * @description 统一管理项目中的常量和配置项
  * @author Building Sunlight Simulator Team
- * @version 1.0.0
+ * @version 4.0.0
  */
 
 const CONFIG = (function() {
@@ -14,7 +14,7 @@ const CONFIG = (function() {
         // 应用信息
         APP: {
             NAME: 'Building Sunlight Simulator',
-            VERSION: '3.0.0',
+            VERSION: '4.0.0',
             AUTHOR: 'seanwong17'
         },
 
@@ -28,14 +28,16 @@ const CONFIG = (function() {
             IS_THIS_COMMUNITY: true,   // 默认标记为本小区
             SCALE_DISTANCE: 50,        // 默认比例尺距离（米）
             TIME_HOUR: 10,             // 默认时间（小时）
-            SEASON: -23.44             // 默认季节（冬至）
+            SEASON: -23.44,            // 默认季节（冬至）
+            WEATHER: 'sunny'           // 默认天气
         },
 
         // 太阳赤纬角
         SOLAR_DECLINATION: {
             WINTER_SOLSTICE: -23.44,   // 冬至
-            EQUINOX: 0,                // 春分/秋分
-            SUMMER_SOLSTICE: 23.44     // 夏至
+            SPRING_EQUINOX: 0,         // 春分
+            SUMMER_SOLSTICE: 23.44,    // 夏至
+            AUTUMN_EQUINOX: 0          // 秋分
         },
 
         // 节气日期（近似值，用于显示）
@@ -120,6 +122,90 @@ const CONFIG = (function() {
         // 本地存储键名
         STORAGE_KEYS: {
             LANGUAGE: 'buildingSunlight_lang'
+        },
+
+        // ========== 楼间距测量配置 ==========
+        MEASUREMENT: {
+            LINE_COLOR: 0x00ff88,
+            LINE_WIDTH: 3,
+            LABEL_HEIGHT: 8,
+            HIGHLIGHT_COLOR: 0xff6b6b,
+            HIGHLIGHT_OPACITY: 0.3,
+            MIN_COMPLIANCE_RATIO: 1.0
+        },
+
+        // ========== 四季分屏配置 ==========
+        SEASONS_VIEW: {
+            LAYOUT: 'quad',
+            GAP: 10,
+            SEASONS: [
+                { name: 'winter', declination: -23.44, label: '冬至' },
+                { name: 'spring', declination: 0, label: '春分' },
+                { name: 'summer', declination: 23.44, label: '夏至' },
+                { name: 'autumn', declination: 0, label: '秋分' }
+            ],
+            ANIMATION_SPEED: 0.02
+        },
+
+        // ========== 天气系统配置 ==========
+        WEATHER: {
+            TYPES: {
+                sunny: {
+                    name: '晴天',
+                    sunIntensity: 0.9,
+                    ambientIntensity: 0.42,
+                    ambientColor: 0x9fb3c8,
+                    fogDensity: 0,
+                    fogColor: 0xd8e8f5,
+                    particles: null,
+                    skyColor: 0xd8e8f5
+                },
+                cloudy: {
+                    name: '多云',
+                    sunIntensity: 0.6,
+                    ambientIntensity: 0.55,
+                    ambientColor: 0xb8c5d4,
+                    fogDensity: 0.0008,
+                    fogColor: 0xc8d4e0,
+                    particles: null,
+                    skyColor: 0xc8d4e0
+                },
+                overcast: {
+                    name: '阴天',
+                    sunIntensity: 0.3,
+                    ambientIntensity: 0.65,
+                    ambientColor: 0x9aa5b0,
+                    fogDensity: 0.0012,
+                    fogColor: 0xa8b5c2,
+                    particles: null,
+                    skyColor: 0xa8b5c2
+                },
+                rainy: {
+                    name: '雨天',
+                    sunIntensity: 0.2,
+                    ambientIntensity: 0.5,
+                    ambientColor: 0x7a8a9a,
+                    fogDensity: 0.002,
+                    fogColor: 0x8899aa,
+                    particles: { type: 'rain', count: 5000, speed: 15 },
+                    skyColor: 0x8899aa
+                },
+                snowy: {
+                    name: '雪天',
+                    sunIntensity: 0.5,
+                    ambientIntensity: 0.7,
+                    ambientColor: 0xd0d8e0,
+                    fogDensity: 0.001,
+                    fogColor: 0xe0e8f0,
+                    particles: { type: 'snow', count: 3000, speed: 2 },
+                    skyColor: 0xe0e8f0
+                }
+            },
+            PARTICLES: {
+                RAIN_SIZE: 0.5,
+                SNOW_SIZE: 1.0,
+                PARTICLE_AREA: 800
+            }
         }
     };
 })();

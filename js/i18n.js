@@ -4,7 +4,7 @@
  * 
  * @description 提供中英文双语支持，自动检测浏览器语言，支持语言切换和持久化存储
  * @author Building Sunlight Simulator Team
- * @version 1.0.0
+ * @version 4.0.0
  */
 
 const i18n = (function() {
@@ -169,6 +169,52 @@ const i18n = (function() {
                 
                 // 缩放信息
                 zoomInfo: '缩放'
+            },
+
+            // ========== 楼间距测量工具 ==========
+            measurement: {
+                title: '📏 楼间距测量',
+                enable: '启用测量模式',
+                disable: '退出测量模式',
+                selectFirst: '请点击第一栋楼',
+                selectSecond: '请点击第二栋楼',
+                distance: '楼间距',
+                heightDiff: '高度差',
+                compliance: '日照间距合规性',
+                compliant: '✅ 符合标准',
+                nonCompliant: '⚠️ 不符合标准',
+                required: '要求最小间距',
+                actual: '实际间距',
+                shadowRange: '遮挡影响范围',
+                clearMeasurement: '清除测量',
+                coefficient: '日照间距系数',
+                tallerBuilding: '较高楼栋',
+                shorterBuilding: '较低楼栋'
+            },
+
+            // ========== 四季日照对比 ==========
+            seasonsView: {
+                title: '🗓️ 四季日照对比',
+                enable: '开启分屏对比',
+                disable: '关闭分屏对比',
+                winterSolstice: '冬至',
+                springEquinox: '春分',
+                summerSolstice: '夏至',
+                autumnEquinox: '秋分',
+                syncPlay: '▶ 同步播放',
+                pause: '⏸ 暂停',
+                syncTime: '同步时间'
+            },
+
+            // ========== 天气系统 ==========
+            weather: {
+                title: '🌤️ 天气系统',
+                select: '选择天气',
+                sunny: '☀️ 晴天',
+                cloudy: '⛅ 多云',
+                overcast: '☁️ 阴天',
+                rainy: '🌧️ 雨天',
+                snowy: '❄️ 雪天'
             }
         },
 
@@ -325,6 +371,52 @@ const i18n = (function() {
                 
                 // Zoom info
                 zoomInfo: 'Zoom'
+            },
+
+            // ========== Measurement Tool ==========
+            measurement: {
+                title: '📏 Building Distance',
+                enable: 'Enable Measurement',
+                disable: 'Exit Measurement',
+                selectFirst: 'Click first building',
+                selectSecond: 'Click second building',
+                distance: 'Distance',
+                heightDiff: 'Height Diff',
+                compliance: 'Sunlight Spacing Compliance',
+                compliant: '✅ Compliant',
+                nonCompliant: '⚠️ Non-compliant',
+                required: 'Required Min Distance',
+                actual: 'Actual Distance',
+                shadowRange: 'Shadow Impact Range',
+                clearMeasurement: 'Clear Measurement',
+                coefficient: 'Spacing Coefficient',
+                tallerBuilding: 'Taller Building',
+                shorterBuilding: 'Shorter Building'
+            },
+
+            // ========== Seasons View ==========
+            seasonsView: {
+                title: '🗓️ Seasons Comparison',
+                enable: 'Enable Split View',
+                disable: 'Close Split View',
+                winterSolstice: 'Winter',
+                springEquinox: 'Spring',
+                summerSolstice: 'Summer',
+                autumnEquinox: 'Autumn',
+                syncPlay: '▶ Sync Play',
+                pause: '⏸ Pause',
+                syncTime: 'Sync Time'
+            },
+
+            // ========== Weather System ==========
+            weather: {
+                title: '🌤️ Weather System',
+                select: 'Select Weather',
+                sunny: '☀️ Sunny',
+                cloudy: '⛅ Cloudy',
+                overcast: '☁️ Overcast',
+                rainy: '🌧️ Rainy',
+                snowy: '❄️ Snowy'
             }
         }
     };

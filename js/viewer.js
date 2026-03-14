@@ -173,6 +173,7 @@
     let LATITUDE = 36.65;
     let showOwnOnly = false;
     let currentData = null;
+    window.currentData = null;
     let sunlightResults = null; // 存储日照计算结果
     let showHeatmap = false;
     let customDeclination = null; // 存储自定义日期的赤纬角
@@ -828,6 +829,7 @@
                     }
                 }
                 currentData = data;
+                window.currentData = data;
                 loadBuildings(data);
                 clearSunlightResults();
                 document.getElementById('empty-state').style.display = 'none';
@@ -1330,6 +1332,15 @@
     function animate() {
         requestAnimationFrame(animate);
         controls.update();
+        
+        if (typeof WeatherSystem !== 'undefined') {
+            WeatherSystem.update();
+        }
+        
+        if (typeof SeasonsView !== 'undefined' && SeasonsView.enabled && !SeasonsView.isPlaying) {
+            SeasonsView.render();
+        }
+        
         renderer.render(scene, camera);
     }
 
@@ -1357,6 +1368,180 @@
     } else {
         console.log('未检测到 DEFAULT_DATA 变量，等待手动上传文件');
     }
+
+    // ========== 新功能初始化 ==========
+    function initNewFeatures() {
+        if (typeof MeasurementTool !== 'undefined') {
+            MeasurementTool.init(scene, buildingsGroup, camera, renderer);
+        }
+        if (typeof SeasonsView !== 'undefined') {
+            SeasonsView.init(scene, camera, renderer, buildingsGroup, controls);
+        }
+        if (typeof WeatherSystem !== 'undefined') {
+            WeatherSystem.init(scene, sunLight, ambientLight);
+        }
+    }
+
+    initNewFeatures();
+
+    // ========== 楼间距测量工具事件绑定 ==========
+    const toggleMeasurementBtn = document.getElementById('toggleMeasurementBtn');
+    const clearMeasurementBtn = document.getElementById('clearMeasurementBtn');
+    const measurementResult = document.getElementById('measurementResult');
+
+    if (toggleMeasurementBtn && typeof MeasurementTool !== 'undefined') {
+        toggleMeasurementBtn.addEventListener('click', () => {
+            if (MeasurementTool.enabled) {
+                MeasurementTool.disable();
+                toggleMeasurementBtn.querySelector('span').textContent = i18n.t('measurement.enable');
+                toggleMeasurementBtn.classList.remove('active');
+                measurementResult.style.display = 'none';
+                clearMeasurementBtn.style.display = 'none';
+            } else {
+                if (!currentData || !currentData.buildings || currentData.buildings.length === 0) {
+                    alert(i18n.t('viewer.errorNoData'));
+                    return;
+                }
+                MeasurementTool.enable();
+                toggleMeasurementBtn.querySelector('span').textContent = i18n.t('measurement.disable');
+                toggleMeasurementBtn.classList.add('active');
+            }
+        });
+
+        clearMeasurementBtn.addEventListener('click', () => {
+            MeasurementTool.clearMeasurement();
+            measurementResult.style.display = 'none';
+            clearMeasurementBtn.style.display = 'none';
+        });
+
+        renderer.domElement.addEventListener('click', (event) => {
+            if (MeasurementTool.enabled) {
+                MeasurementTool.handleClick(event);
+            }
+        });
+    }
+
+    // ========== 四季日照对比事件绑定 ==========
+    const toggleSeasonsBtn = document.getElementById('toggleSeasonsBtn');
+    const seasonsControls = document.getElementById('seasonsControls');
+    const seasonsPlayBtn = document.getElementById('seasonsPlayBtn');
+    const seasonsTimeText = document.getElementById('seasonsTimeText');
+
+    if (toggleSeasonsBtn && typeof SeasonsView !== 'undefined') {
+        toggleSeasonsBtn.addEventListener('click', () => {
+            if (SeasonsView.enabled) {
+                SeasonsView.disable();
+                toggleSeasonsBtn.querySelector('span').textContent = i18n.t('seasonsView.enable');
+                toggleSeasonsBtn.classList.remove('active');
+                seasonsControls.style.display = 'none';
+                if (SeasonsView.isPlaying) {
+                    SeasonsView.stopAnimation();
+                    seasonsPlayBtn.querySelector('span').textContent = i18n.t('seasonsView.syncPlay');
+                    seasonsPlayBtn.classList.remove('playing');
+                }
+            } else {
+                if (!currentData || !currentData.buildings || currentData.buildings.length === 0) {
+                    alert(i18n.t('viewer.errorNoData'));
+                    return;
+                }
+                SeasonsView.enable();
+                toggleSeasonsBtn.querySelector('span').textContent = i18n.t('seasonsView.disable');
+                toggleSeasonsBtn.classList.add('active');
+                seasonsControls.style.display = 'block';
+            }
+        });
+
+        seasonsPlayBtn.addEventListener('click', () => {
+            if (SeasonsView.isPlaying) {
+                SeasonsView.stopAnimation();
+                seasonsPlayBtn.querySelector('span').textContent = i18n.t('seasonsView.syncPlay');
+                seasonsPlayBtn.classList.remove('playing');
+            } else {
+                SeasonsView.startAnimation();
+                seasonsPlayBtn.querySelector('span').textContent = i18n.t('seasonsView.pause');
+                seasonsPlayBtn.classList.add('playing');
+            }
+        });
+    }
+
+    // ========== 天气系统事件绑定 ==========
+    const weatherSelect = document.getElementById('weatherSelect');
+    const weatherIndicator = document.getElementById('weatherIndicator');
+
+    if (weatherSelect && typeof WeatherSystem !== 'undefined') {
+        weatherSelect.addEventListener('change', (e) => {
+            const weatherType = e.target.value;
+            WeatherSystem.setWeather(weatherType);
+            
+            const weatherNames = {
+                sunny: i18n.t('weather.sunny'),
+                cloudy: i18n.t('weather.cloudy'),
+                overcast: i18n.t('weather.overcast'),
+                rainy: i18n.t('weather.rainy'),
+                snowy: i18n.t('weather.snowy')
+            };
+            
+            weatherIndicator.textContent = weatherNames[weatherType] || weatherType;
+            weatherIndicator.className = 'weather-indicator weather-' + weatherType;
+            
+            const weatherConfig = CONFIG.WEATHER.TYPES[weatherType];
+            if (weatherConfig) {
+                scene.background = new THREE.Color(weatherConfig.skyColor);
+                scene.fog.color = new THREE.Color(weatherConfig.fogColor);
+            }
+        });
+    }
+
+    // 测量结果显示回调
+    window.showMeasurementResult = function(distance, heightDiff, required, isCompliant, coefficient, tallerName, shorterName) {
+        const resultDiv = document.getElementById('measurementResult');
+        if (!resultDiv) return;
+
+        const statusClass = isCompliant ? 'compliant' : 'non-compliant';
+        const statusText = isCompliant ? i18n.t('measurement.compliant') : i18n.t('measurement.nonCompliant');
+
+        resultDiv.innerHTML = `
+            <div class="measurement-row">
+                <span class="label">${i18n.t('measurement.tallerBuilding')}</span>
+                <span class="value">${tallerName}</span>
+            </div>
+            <div class="measurement-row">
+                <span class="label">${i18n.t('measurement.shorterBuilding')}</span>
+                <span class="value">${shorterName}</span>
+            </div>
+            <div class="measurement-row">
+                <span class="label">${i18n.t('measurement.distance')}</span>
+                <span class="value">${distance.toFixed(2)} m</span>
+            </div>
+            <div class="measurement-row">
+                <span class="label">${i18n.t('measurement.heightDiff')}</span>
+                <span class="value">${heightDiff.toFixed(2)} m</span>
+            </div>
+            <div class="measurement-row">
+                <span class="label">${i18n.t('measurement.coefficient')}</span>
+                <span class="value">${coefficient.toFixed(2)}</span>
+            </div>
+            <div class="measurement-row">
+                <span class="label">${i18n.t('measurement.required')}</span>
+                <span class="value">${required.toFixed(2)} m</span>
+            </div>
+            <div class="measurement-status ${statusClass}">
+                ${statusText}
+            </div>
+        `;
+        resultDiv.style.display = 'block';
+        document.getElementById('clearMeasurementBtn').style.display = 'block';
+    };
+
+    // 四季视图时间更新回调
+    window.updateSeasonsTime = function(hour) {
+        const seasonsTimeText = document.getElementById('seasonsTimeText');
+        if (seasonsTimeText) {
+            const h = Math.floor(hour);
+            const m = Math.floor((hour - h) * 60);
+            seasonsTimeText.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+    };
 
     // ========== 语言切换功能 ==========
     function initLanguageSwitcher() {
